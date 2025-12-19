@@ -4,6 +4,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { UserRole } from '@prisma/client';
+import { Request } from 'express'; // Request tipini import qilamiz
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -12,7 +13,15 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     private prisma: PrismaService,
   ) {
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      // Tokenni qayerdan qidirishni ko'rsatamiz
+      jwtFromRequest: ExtractJwt.fromExtractors([
+        // 1. Cookie ichidan 'access_token'ni olish
+        (request: Request) => {
+          return request?.cookies?.access_token;
+        },
+        // 2. Agar cookieda bo'lmasa, Headerdan ham qidirish (ixtiyoriy, lekin foydali)
+        ExtractJwt.fromAuthHeaderAsBearerToken(),
+      ]),
       ignoreExpiration: false,
       secretOrKey: configService.get<string>('JWT_SECRET'),
     });
@@ -25,7 +34,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
 
     if (!user) {
-      throw new UnauthorizedException();
+      throw new UnauthorizedException("Foydalanuvchi topilmadi");
     }
 
     return user;

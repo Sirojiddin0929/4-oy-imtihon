@@ -1,5 +1,5 @@
 import {Controller,Get,Post,Put,Delete,Param,Body,Query,UseGuards,} from '@nestjs/common';
-import {ApiTags,ApiOperation,ApiBearerAuth,} from '@nestjs/swagger';
+import {ApiTags,ApiOperation,ApiBearerAuth, ApiSecurity,} from '@nestjs/swagger';
 import { SubscriptionsService } from './subscription.service';
 import { CreatePlanDto } from './dto/create-plan.dto';
 import { UpdatePlanDto } from './dto/update-plan.dto';
@@ -25,7 +25,7 @@ export class SubscriptionsController {
   
   @Get('my')
   @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
+  @ApiSecurity("cookie-auth")
   @ApiOperation({ summary: 'Joriy obuna va tarix' })
   getMySubscription(@GetUser('id') userId: string) {
     return this.service.getMySubscription(userId);
@@ -33,7 +33,7 @@ export class SubscriptionsController {
 
   @Post('purchase')
   @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
+  @ApiSecurity("cookie-auth")
   @ApiOperation({ summary: 'Obuna sotib olish' })
   purchase(
     @GetUser('id') userId: string,
@@ -45,32 +45,32 @@ export class SubscriptionsController {
   
   @Post('plans')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('superadmin')
-  @ApiBearerAuth()
+  @Roles('superadmin','admin')
+  @ApiSecurity("cookie-auth")
   createPlan(@Body() dto: CreatePlanDto) {
     return this.service.createPlan(dto);
   }
 
   @Put('plans/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('superadmin')
-  @ApiBearerAuth()
+  @Roles('superadmin','admin')
+  @ApiSecurity("cookie-auth")
   updatePlan(@Param('id') id: string, @Body() dto: UpdatePlanDto) {
     return this.service.updatePlan(id, dto);
   }
 
   @Delete('plans/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('superadmin')
-  @ApiBearerAuth()
+  @Roles('superadmin','admin')
+  @ApiSecurity("cookie-auth")
   deletePlan(@Param('id') id: string) {
     return this.service.deletePlan(id);
   }
 
   @Get('admin/plans')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('superadmin')
-  @ApiBearerAuth()
+  @Roles('superadmin','admin')
+  @ApiSecurity("cookie-auth")
   getAllPlansAdmin() {
     return this.service.getAllPlansAdmin();
   }

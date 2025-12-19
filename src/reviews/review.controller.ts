@@ -1,5 +1,5 @@
 import {Controller,Get,Post,Delete,Param,Body,UseGuards,HttpCode,HttpStatus,} from '@nestjs/common';
-import {ApiTags,ApiBearerAuth,ApiOperation,ApiResponse,ApiParam,ApiBody,} from '@nestjs/swagger';
+import {ApiTags,ApiBearerAuth,ApiOperation,ApiResponse,ApiParam,ApiBody, ApiSecurity,} from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/guards/jwt-auth.guard';
 import { GetUser } from 'src/decorators/get-user.decarator';
 import { ReviewsService } from './review.service';
@@ -7,7 +7,7 @@ import { CreateReviewDto } from './dto/create-review.dto';
 import type { User } from '@prisma/client';
 
 @ApiTags('reviews') 
-@ApiBearerAuth()
+@ApiSecurity("cookie-auth")
 @UseGuards(JwtAuthGuard)
 @Controller('movies')
 export class ReviewsController {

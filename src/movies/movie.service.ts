@@ -181,7 +181,6 @@ export class MoviesService {
         slug: newSlug,
         categories: dto.categoryIds
           ? {
-              deleteMany: {},
               create: dto.categoryIds.map((catId) => ({
                 category: { connect: { id: catId } },
               })),

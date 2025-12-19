@@ -7,7 +7,7 @@ import { RegisterDto } from './dto/register.dto';
 import { VerifyOtpDto } from './dto/verify-otp.dto';
 import { EmailService } from 'src/common/email.service';
 import { OtpHelper } from 'src/common/otp.helper';
-import { UserRole } from '@prisma/client';
+
 
 @Injectable()
 export class AuthService {

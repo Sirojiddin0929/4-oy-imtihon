@@ -1,5 +1,12 @@
-import {Controller,Post,Body,HttpCode,UseGuards,Res,} from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import {
+  Controller,
+  Post,
+  Body,
+  HttpCode,
+  UseGuards,
+  Res,
+} from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBody, ApiSecurity } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { VerifyOtpDto } from './dto/verify-otp.dto';
@@ -10,11 +17,15 @@ import { ChangePasswordDto } from './dto/change-password.dto';
 import { GetUser } from 'src/decorators/get-user.decarator';
 import { JwtAuthGuard } from 'src/guards/jwt-auth.guard';
 import { ResendOtpDto } from './dto/resend-otp.dto';
-import type { Response } from 'express';
+import type { Response, Request } from 'express';
+import { JwtService } from '@nestjs/jwt';
 @ApiTags('auth')
 @Controller('api/auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private jwt: JwtService,
+  ) {}
 
   @Post('register')
   @HttpCode(200)
@@ -33,12 +44,11 @@ export class AuthController {
   ) {
     const result = await this.authService.verifyRegister(dto);
 
-    res.cookie('access_token', result.data.access_token, {
+    res.clearCookie('access_token', {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 1000 * 60 * 60 * 24 * 7,
-      path: '/',
+      path: '/api',
     });
 
     return result;
@@ -62,7 +72,7 @@ export class AuthController {
     res.cookie('access_token', result.access_token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'none',
+      sameSite: 'lax',
       maxAge: 100 * 60 * 60 * 24 * 7,
       path: '/',
     });
@@ -71,16 +81,18 @@ export class AuthController {
 
   @Post('logout')
   @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
+  @ApiSecurity("cookie-auth")
   @ApiOperation({ summary: 'Tizimdan chiqish' })
   @HttpCode(200)
-  logout(@Res({ passthrough: true }) res) {
+  logout(@Res({ passthrough: true }) res: Response) {
     res.clearCookie('access_token', {
       httpOnly: true,
-      secure: false,
-      sameSite: 'none',
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax', 
       path: '/',
     });
+    
+    
     return { success: true, message: 'Muvaffaqiyatli chiqildi' };
   }
 
@@ -103,7 +115,7 @@ export class AuthController {
 
   @Post('change-password')
   @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
+  @ApiSecurity("cookie-auth")
   @HttpCode(200)
   @ApiBody({ type: ChangePasswordDto })
   changePassword(

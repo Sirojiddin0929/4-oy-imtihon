@@ -1,12 +1,12 @@
 import {Controller,Get,Post,Delete,Param,UseGuards,HttpCode,HttpStatus,} from '@nestjs/common';
-import {ApiBearerAuth,ApiOperation,ApiResponse,ApiTags,ApiParam,} from '@nestjs/swagger';
+import {ApiSecurity,ApiOperation,ApiResponse,ApiTags,ApiParam,} from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/guards/jwt-auth.guard';
 import { GetUser } from 'src/decorators/get-user.decarator';
 import { FavoritesService } from './favorite.service';
 import type { User } from '@prisma/client';
 
 @ApiTags('favorites') 
-@ApiBearerAuth()     
+@ApiSecurity("cookie-auth")     
 @UseGuards(JwtAuthGuard)
 @Controller('favorites')
 export class FavoritesController {

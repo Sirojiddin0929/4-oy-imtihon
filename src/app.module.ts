@@ -11,6 +11,7 @@ import { FavoritesModule } from './favorite/favorite.model';
 import { ReviewsModule } from './reviews/review.module';
 import { CommonModule } from './common/common.module';
 import * as redisStore from 'ioredis';
+import { UsersModule } from './users/user.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import * as redisStore from 'ioredis';
         ttl: 300,
       }),
     }),
+    UsersModule,
     CommonModule,
     PrismaModule,
     AuthModule,

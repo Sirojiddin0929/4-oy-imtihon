@@ -9,12 +9,12 @@ import { Roles } from 'src/decorators/roles.decorator';
 import { GetUser } from 'src/decorators/get-user.decarator';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { posterUploadOptions, videoUploadOptions } from 'src/common/upload.config';
-import {ApiTags,ApiBearerAuth,ApiConsumes,ApiOperation,ApiParam,ApiQuery,ApiBody,} from '@nestjs/swagger';
+import {ApiTags,ApiConsumes,ApiOperation,ApiParam,ApiQuery,ApiBody, ApiSecurity,} from '@nestjs/swagger';
 import { Quality } from '@prisma/client';
 
 
 @ApiTags('admin-movies')
-@ApiBearerAuth()
+@ApiSecurity("cookie-auth")
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('admin', 'superadmin')
 @Controller('api/admin/movies')

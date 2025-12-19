@@ -3,7 +3,7 @@ import { CategoriesService } from './category.service';
 import { JwtAuthGuard } from 'src/guards/jwt-auth.guard';
 import { RolesGuard } from 'src/guards/role.guard';
 import { Roles } from 'src/decorators/roles.decorator';
-import { ApiTags, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiBody, ApiSecurity } from '@nestjs/swagger';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 
@@ -20,7 +20,7 @@ export class CategoriesController {
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin', 'superadmin')
-  @ApiBearerAuth()
+  @ApiSecurity("cookie-auth")
   @ApiBody({type:CreateCategoryDto})
   create(@Body() dto:CreateCategoryDto) {
     return this.service.create(dto);
@@ -29,7 +29,7 @@ export class CategoriesController {
   @Put(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin', 'superadmin')
-  @ApiBearerAuth()
+  @ApiSecurity("cookie-auth")
   @ApiBody({type:UpdateCategoryDto})
   update(
     @Param('id') id: string,
@@ -42,7 +42,7 @@ export class CategoriesController {
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin', 'superadmin')
-  @ApiBearerAuth()
+  @ApiSecurity("cookie-auth")
   delete(@Param('id') id: string) {
     return this.service.delete(id);
   }

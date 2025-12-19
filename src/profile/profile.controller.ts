@@ -3,13 +3,13 @@ import { ProfilesService } from './profile.service';
 import { UpdateProfileDto } from './dto/update-profil.dto';
 import { JwtAuthGuard } from 'src/guards/jwt-auth.guard';
 import { GetUser } from 'src/decorators/get-user.decarator';
-import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth, ApiSecurity } from '@nestjs/swagger';
 import { PhoneOtpDto } from './dto/phone-otp.dto';
 import { VerifyPhoneOtpDto } from './dto/phone-otp.dto';
 @ApiTags('profile')
 @Controller('api/profile')
 @UseGuards(JwtAuthGuard)
-@ApiBearerAuth()
+@ApiSecurity("cookie-auth")
 export class ProfilesController {
   constructor(private service: ProfilesService) {}
 
