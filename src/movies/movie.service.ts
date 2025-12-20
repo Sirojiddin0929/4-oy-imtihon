@@ -135,6 +135,9 @@ export class MoviesService {
         }
       : undefined,
   },
+  include : {
+    categories : true
+  }
 });
 
     return {
@@ -145,6 +148,8 @@ export class MoviesService {
         title: movie.title,
         slug: movie.slug,
         created_at: movie.createdAt,
+        
+        category: movie.categories
       },
     };
   }
@@ -169,7 +174,7 @@ export class MoviesService {
       newSlug = uniqueSlug;
     }
 
-    const updated = await this.prisma.movie.update({
+    await this.prisma.movie.update({
       where: { id },
       data: {
         title: dto.title,
@@ -179,16 +184,42 @@ export class MoviesService {
         subscriptionType: dto.subscriptionType,
         posterUrl: posterFilename ? `/uploads/posters/${posterFilename}` : movie.posterUrl,
         slug: newSlug,
-        categories: dto.categoryIds
-          ? {
-              create: dto.categoryIds.map((catId) => ({
-                category: { connect: { id: catId } },
-              })),
-            }
-          : undefined,
-      },
-    });
+        
 
+      },
+      include:{
+        categories : {
+          select : {
+            id : true
+          }
+        }
+      }
+    });
+    
+const categoryIds = dto.categoryIds; 
+
+await this.prisma.movie.update({
+  where: { id },
+  data: {
+    categories: {
+      set: [], 
+    },
+  },
+});
+
+
+const updated = await this.prisma.movie.update({
+  where: { id },
+  data: {
+    categories: {
+      connect: categoryIds?.map(id => ({ id })),
+    },
+  
+  },
+  include : {
+    categories : true
+  }
+});
     return {
       success: true,
       message: 'Kino muvaffaqiyatli yangilandi',
@@ -196,6 +227,7 @@ export class MoviesService {
         id: updated.id,
         title: updated.title,
         slug: updated.slug,
+        categories : updated.categories,
         updated_at: new Date(),
       },
     };
